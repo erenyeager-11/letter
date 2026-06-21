@@ -372,9 +372,6 @@ body {
 </head>
 <body>
 
-<!-- Hidden YouTube Player -->
-<div id="ytplayer" style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;bottom:0;left:0;"></div>
-
 <!-- floating hearts -->
 <div class="bg-hearts">
   <span style="left:8%;top:15%;animation-delay:0s">💗</span>
@@ -447,42 +444,30 @@ body {
 <button id="musicBtn" onclick="toggleMusic()" title="toggle music">🎵</button>
 
 <script>
-// ---- MUSIC via YouTube iframe API ----
-let ytPlayer, musicPlaying = false;
+// ---- MUSIC via local MP3 ----
+const bgMusic = new Audio('song34.mp3');
+bgMusic.loop = true;
+bgMusic.volume = 0.7;
+let musicPlaying = false;
 
-function loadYT() {
-  const tag = document.createElement('script');
-  tag.src = 'https://www.youtube.com/iframe_api';
-  document.head.appendChild(tag);
-}
-
-function onYouTubeIframeAPIReady() {
-  ytPlayer = new YT.Player('ytplayer', {
-    videoId: 'W2o_HupXq1g',
-    playerVars: { autoplay: 1, loop: 1, playlist: 'W2o_HupXq1g', controls: 0, mute: 0 },
-    events: {
-      onReady: e => { e.target.setVolume(70); e.target.playVideo(); musicPlaying = true; }
-    }
-  });
+function createMusic() {
+  bgMusic.play().then(() => {
+    musicPlaying = true;
+    document.getElementById('musicBtn').textContent = '🔇';
+  }).catch(() => {});
 }
 
 function toggleMusic() {
-  if (!ytPlayer) return;
   if (musicPlaying) {
-    ytPlayer.pauseVideo();
+    bgMusic.pause();
     musicPlaying = false;
     document.getElementById('musicBtn').textContent = '🎵';
   } else {
-    ytPlayer.playVideo();
+    bgMusic.play();
     musicPlaying = true;
     document.getElementById('musicBtn').textContent = '🔇';
   }
 }
-
-function createMusic() { /* called from bear scene — player already loaded */ }
-
-// load YT on page load
-loadYT();
 
 // ---- ENVELOPE OPEN ----
 function startOpen() {

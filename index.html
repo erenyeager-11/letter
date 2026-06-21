@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>for you 💌</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Satisfy&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  min-height: 100vh;
+  background: #fce8f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-family: 'Caveat', cursive;
+}
+
+/* floating hearts bg */
+.bg-hearts span {
+  position: fixed;
+  font-size: 14px;
+  opacity: 0;
+  animation: floatHeart 6s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes floatHeart {
+  0% { opacity: 0; transform: translateY(0) scale(0.8); }
+  30% { opacity: 0.4; }
+  100% { opacity: 0; transform: translateY(-80px) scale(1.1); }
+}
+
+/* ===== ENVELOPE SCREEN ===== */
+#envScreen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #fce8f0;
+  z-index: 10;
+  transition: opacity 0.9s ease;
+}
+#envScreen.hide { opacity: 0; pointer-events: none; }
+
+.env-wrap {
+  position: relative;
+  width: 320px;
+  height: 240px;
+  cursor: pointer;
+  filter: drop-shadow(0 20px 40px rgba(220,100,150,0.2));
+}
+
+/* envelope body */
+.env-body {
+  position: absolute;
+  bottom: 0; left: 0;
+  width: 100%; height: 180px;
+  background: #f5b8cf;
+  border-radius: 8px 8px 14px 14px;
+  box-shadow: inset 0 -4px 12px rgba(200,80,120,0.12);
+}
+
+/* envelope flap (top triangle) */
+.env-flap {
+  position: absolute;
+  top: 0; left: 0;
+  width: 0; height: 0;
+  border-left: 160px solid transparent;
+  border-right: 160px solid transparent;
+  border-top: 110px solid #f0a8c0;
+  transform-origin: top center;
+  transition: transform 1.2s cubic-bezier(.4,0,.2,1);
+  z-index: 3;
+}
+.env-flap.open { transform: rotateX(180deg); }
+
+/* envelope inner triangles */
+.env-left {
+  position: absolute;
+  bottom: 0; left: 0;
+  width: 0; height: 0;
+  border-bottom: 180px solid #f0a8c0;
+  border-right: 160px solid transparent;
+  border-radius: 0 0 0 8px;
+}
+.env-right {
+  position: absolute;
+  bottom: 0; right: 0;
+  width: 0; height: 0;
+  border-bottom: 180px solid #f0a8c0;
+  border-left: 160px solid transparent;
+  border-radius: 0 0 8px 0;
+}
+.env-bottom {
+  position: absolute;
+  bottom: 0; left: 0;
+  width: 100%; height: 110px;
+  background: #f9c8dc;
+  border-radius: 0 0 14px 14px;
+}
+
+/* paper peeking out */
+.env-paper {
+  position: absolute;
+  bottom: 50px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 200px;
+  height: 120px;
+  background: linear-gradient(160deg, #fffaf5, #fff5f9);
+  border-radius: 6px;
+  box-shadow: 0 2px 12px rgba(200,80,120,0.1);
+  z-index: 2;
+  transition: transform 1.4s cubic-bezier(.2,.8,.2,1), opacity 0.4s;
+}
+.env-paper.rise {
+  transform: translateX(-50%) translateY(-200px);
+}
+
+/* wax seal */
+.seal {
+  position: absolute;
+  bottom: 108px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 56px; height: 56px;
+  background: radial-gradient(circle at 38% 35%, #f06090, #c03060);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  z-index: 5;
+  box-shadow: 0 3px 12px rgba(180,40,80,0.35), inset 0 -2px 4px rgba(0,0,0,0.12);
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+.seal:hover { transform: translateX(-50%) scale(1.12); }
+.seal.gone { opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+
+.tap-hint {
+  margin-top: 260px;
+  font-family: 'Satisfy', cursive;
+  font-size: 18px;
+  color: #d080a0;
+  letter-spacing: 1px;
+  animation: blink 2s ease-in-out infinite;
+}
+@keyframes blink {
+  0%,100% { opacity: 1; } 50% { opacity: 0.4; }
+}
+
+/* ===== BEAR ROPE SCENE ===== */
+#bearScene {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  background: #fce8f0;
+  z-index: 20;
+  padding-bottom: 60px;
+  overflow: hidden;
+}
+
+.rope-wrap {
+  position: relative;
+  width: 360px;
+  height: 320px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+/* letter hanging */
+.hang-letter {
+  position: absolute;
+  top: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 100px; height: 130px;
+  background: linear-gradient(160deg, #fffaf5, #fff5f9);
+  border-radius: 6px 6px 8px 8px;
+  box-shadow: 0 4px 20px rgba(200,80,120,0.15);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32px;
+  animation: swingLetter 2s ease-in-out infinite;
+  transform-origin: top center;
+}
+@keyframes swingLetter {
+  0%,100% { transform: translateX(-50%) rotate(-4deg); }
+  50% { transform: translateX(-50%) rotate(4deg); }
+}
+
+/* rope SVG */
+.rope-svg {
+  position: absolute;
+  top: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 20px;
+  height: 180px;
+}
+
+/* bear */
+.bear-wrap {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.bear {
+  font-size: 72px;
+  animation: bearPull 0.6s ease-in-out infinite alternate;
+  transform-origin: bottom center;
+  line-height: 1;
+}
+@keyframes bearPull {
+  0% { transform: rotate(-3deg) translateY(0); }
+  100% { transform: rotate(3deg) translateY(4px); }
+}
+
+.bear-rope {
+  width: 4px;
+  background: linear-gradient(180deg, #c8905a, #a06030);
+  border-radius: 2px;
+  height: 0;
+  transition: height 1.8s ease;
+  margin-top: -4px;
+}
+
+.bear-label {
+  font-family: 'Caveat', cursive;
+  font-size: 18px;
+  color: #c060a0;
+  margin-bottom: 8px;
+  text-align: center;
+  animation: blink 1.5s ease-in-out infinite;
+}
+
+/* progress of rope growing */
+.rope-line {
+  position: absolute;
+  left: 50%;
+  top: 126px;
+  width: 4px;
+  background: linear-gradient(180deg, #c8905a, #a06030);
+  border-radius: 2px;
+  height: 0;
+  transform: translateX(-50%);
+  transition: height 1.8s ease;
+}
+
+/* ===== LETTER PAGE ===== */
+#letterPage {
+  display: none;
+  width: 100%;
+  max-width: 680px;
+  padding: 2rem 1rem 4rem;
+  position: relative;
+  z-index: 30;
+  overflow-y: auto;
+  max-height: 100vh;
+}
+
+.paper {
+  background: #fffaf9;
+  border-radius: 4px;
+  padding: 3.5rem 3.5rem 3rem;
+  box-shadow:
+    0 2px 0 #e8d0d8,
+    0 4px 0 #f0d8e0,
+    0 20px 60px rgba(180,80,160,0.13),
+    inset 0 0 0 1px rgba(200,140,180,0.12);
+  position: relative;
+  background-image: repeating-linear-gradient(transparent, transparent 39px, #f0e0ec 39px, #f0e0ec 40px);
+  background-size: 100% 40px;
+  background-position: 0 56px;
+}
+
+.paper::before {
+  content: '';
+  position: absolute;
+  left: 72px; top: 0; bottom: 0;
+  width: 1.5px;
+  background: rgba(255,150,180,0.35);
+}
+
+.paper::after {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 40px; height: 40px;
+  background: linear-gradient(225deg, #f0e0f0 50%, transparent 50%);
+}
+
+.tape {
+  position: absolute;
+  top: -14px; left: 50%;
+  transform: translateX(-50%) rotate(-1deg);
+  width: 90px; height: 26px;
+  border-radius: 3px;
+  opacity: 0.65;
+  background: repeating-linear-gradient(90deg, #f9b8d8, #f9b8d8 6px, #fbd4e8 6px, #fbd4e8 12px);
+}
+
+.doodle {
+  position: absolute;
+  font-size: 14px;
+  opacity: 0.3;
+  user-select: none;
+}
+
+.date-line {
+  font-size: 17px;
+  color: #b080a0;
+  text-align: right;
+  margin-bottom: 2rem;
+  margin-left: 60px;
+}
+
+.letter-body {
+  margin-left: 60px;
+  font-size: 22px;
+  color: #3a2040;
+  line-height: 1.82;
+}
+
+.letter-body p {
+  margin-bottom: 1.4rem;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.letter-body p.in { opacity: 1; transform: none; }
+
+.sign-off {
+  margin-left: 60px;
+  margin-top: 2.2rem;
+  font-family: 'Satisfy', cursive;
+  font-size: 28px;
+  color: #b050a0;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+.sign-off.in { opacity: 1; }
+
+/* music btn */
+#musicBtn {
+  position: fixed;
+  bottom: 20px; right: 20px;
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #e87ac8, #9060d0);
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(160,60,200,0.3);
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s;
+}
+#musicBtn:hover { transform: scale(1.1); }
+#musicBtn.show { display: flex; }
+</style>
+</head>
+<body>
+
+<!-- Hidden YouTube Player -->
+<div id="ytplayer" style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;bottom:0;left:0;"></div>
+
+<!-- floating hearts -->
+<div class="bg-hearts">
+  <span style="left:8%;top:15%;animation-delay:0s">💗</span>
+  <span style="left:20%;top:70%;animation-delay:1.2s">🩷</span>
+  <span style="left:75%;top:20%;animation-delay:2.1s">💕</span>
+  <span style="left:88%;top:65%;animation-delay:0.8s">💗</span>
+  <span style="left:50%;top:85%;animation-delay:3s">🩷</span>
+  <span style="left:35%;top:10%;animation-delay:1.8s">💕</span>
+</div>
+
+<!-- ENVELOPE SCREEN -->
+<div id="envScreen">
+  <div class="env-wrap" id="envWrap">
+    <div class="env-flap" id="envFlap"></div>
+    <div class="env-body">
+      <div class="env-left"></div>
+      <div class="env-right"></div>
+      <div class="env-bottom"></div>
+    </div>
+    <div class="env-paper" id="envPaper"></div>
+    <div class="seal" id="seal" onclick="startOpen()">♥</div>
+  </div>
+  <div class="tap-hint">tap the seal to open</div>
+</div>
+
+<!-- BEAR ROPE SCENE -->
+<div id="bearScene">
+  <div class="rope-wrap">
+    <div class="hang-letter">💌</div>
+    <div class="rope-line" id="ropeLine"></div>
+    <div class="bear-wrap">
+      <div class="bear-label" id="bearLabel">pulling for you... 🐻</div>
+      <div class="bear">🐻</div>
+      <div class="bear-rope" id="bearRope"></div>
+    </div>
+  </div>
+</div>
+
+<!-- LETTER PAGE -->
+<div id="letterPage">
+  <div class="paper">
+    <div class="tape"></div>
+    <div class="doodle" style="left:16px;top:80px">💗</div>
+    <div class="doodle" style="left:18px;top:180px">🌷</div>
+    <div class="doodle" style="left:14px;top:280px">✨</div>
+    <div class="doodle" style="left:16px;top:380px">💞</div>
+    <div class="doodle" style="left:18px;top:480px">🎀</div>
+    <div class="doodle" style="left:14px;top:580px">💕</div>
+    <div class="doodle" style="left:16px;top:680px">🌸</div>
+    <div class="doodle" style="left:18px;top:780px">💗</div>
+
+    <div class="date-line">today 🌸</div>
+
+    <div class="letter-body">
+      <p>swearrrrr you're becoming my favourite part of every dayyyy 😭🫶🏻💗 it's actually scary how much i think about youuuuu 🐣💕 one notification from you and suddenly my whole mood changes 😭✨</p>
+      <p>you don't even try and yet you're somehow the most charming person everrrrr 🌷💞 like broooo leave some cuteness for the rest of humanityyyyy 😭🎀</p>
+      <p>every time you talk i'm just there like 🧍‍♂️💗 damn this person is adorableeeeeee</p>
+      <p>your laugh deserves its own fanclub 😭🫶🏻 your voice deserves awards 🐣💕 your existence deserves appreciation posts every single dayyyyy 🌷💞</p>
+      <p>and can we talk about how unfairly sweet you are 😭💗 like who gave you permission to be this lovableeeee 🫠🎀✨</p>
+      <p>sometimes i just sit there smiling at my screen because of you like an idiottttt 😭🫶🏻💞 then i realize it's your fault and smile even moreeeee 🐣💕🌷</p>
+      <p>if being adorable was a competition you'd win before it even starteddddd 😭🏆💗 everyone else would just go homeeeee 🫶🏻🎀✨</p>
+      <p>anywayssssss just wanted to remind you that you're ridiculously special to meeeee 😭💞 and yes i'm still very very very fond of youuuuuuuu 🐣💕🌷🫶🏻💗✨</p>
+    </div>
+
+    <div class="sign-off" id="signOff">yours 💌</div>
+  </div>
+</div>
+
+<!-- Music button -->
+<button id="musicBtn" onclick="toggleMusic()" title="toggle music">🎵</button>
+
+<script>
+// ---- MUSIC via YouTube iframe API ----
+let ytPlayer, musicPlaying = false;
+
+function loadYT() {
+  const tag = document.createElement('script');
+  tag.src = 'https://www.youtube.com/iframe_api';
+  document.head.appendChild(tag);
+}
+
+function onYouTubeIframeAPIReady() {
+  ytPlayer = new YT.Player('ytplayer', {
+    videoId: 'W2o_HupXq1g',
+    playerVars: { autoplay: 1, loop: 1, playlist: 'W2o_HupXq1g', controls: 0, mute: 0 },
+    events: {
+      onReady: e => { e.target.setVolume(70); e.target.playVideo(); musicPlaying = true; }
+    }
+  });
+}
+
+function toggleMusic() {
+  if (!ytPlayer) return;
+  if (musicPlaying) {
+    ytPlayer.pauseVideo();
+    musicPlaying = false;
+    document.getElementById('musicBtn').textContent = '🎵';
+  } else {
+    ytPlayer.playVideo();
+    musicPlaying = true;
+    document.getElementById('musicBtn').textContent = '🔇';
+  }
+}
+
+function createMusic() { /* called from bear scene — player already loaded */ }
+
+// load YT on page load
+loadYT();
+
+// ---- ENVELOPE OPEN ----
+function startOpen() {
+  const seal = document.getElementById('seal');
+  seal.classList.add('gone');
+
+  // flap opens
+  setTimeout(() => {
+    document.getElementById('envFlap').classList.add('open');
+  }, 300);
+
+  // paper rises
+  setTimeout(() => {
+    document.getElementById('envPaper').classList.add('rise');
+  }, 900);
+
+  // transition to bear scene
+  setTimeout(() => {
+    document.getElementById('envScreen').classList.add('hide');
+    setTimeout(() => {
+      document.getElementById('envScreen').style.display = 'none';
+      showBearScene();
+    }, 900);
+  }, 2000);
+}
+
+// ---- BEAR SCENE ----
+function showBearScene() {
+  const scene = document.getElementById('bearScene');
+  scene.style.display = 'flex';
+
+  // start music
+  musicPlaying = true;
+  createMusic();
+  const musicBtn = document.getElementById('musicBtn');
+  musicBtn.classList.add('show');
+  musicBtn.textContent = '🔇';
+
+  // grow rope from bear up toward letter
+  setTimeout(() => {
+    document.getElementById('bearRope').style.height = '140px';
+    document.getElementById('ropeLine').style.height = '130px';
+  }, 400);
+
+  // bear label changes
+  setTimeout(() => {
+    document.getElementById('bearLabel').textContent = 'almost there! 🐻💪';
+  }, 1200);
+
+  // after pulling, go to letter
+  setTimeout(() => {
+    document.getElementById('bearLabel').textContent = 'she\'s yours! 💌🐻';
+  }, 2400);
+
+  setTimeout(() => {
+    scene.style.opacity = '0';
+    scene.style.transition = 'opacity 0.8s ease';
+    setTimeout(() => {
+      scene.style.display = 'none';
+      showLetter();
+    }, 800);
+  }, 3400);
+}
+
+// ---- LETTER ----
+function showLetter() {
+  const lp = document.getElementById('letterPage');
+  lp.style.display = 'block';
+  document.body.style.overflowY = 'auto';
+  document.body.style.alignItems = 'flex-start';
+  document.body.style.justifyContent = 'center';
+
+  const paras = document.querySelectorAll('.letter-body p');
+  paras.forEach((p, i) => {
+    setTimeout(() => p.classList.add('in'), 200 + i * 200);
+  });
+  setTimeout(() => {
+    document.getElementById('signOff').classList.add('in');
+  }, 200 + paras.length * 200 + 300);
+}
+</script>
+</body>
+</html>
